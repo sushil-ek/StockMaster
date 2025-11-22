@@ -1,0 +1,482 @@
+═══════════════════════════════════════════════════════════
+          STOCK MASTER IMS - ARCHITECTURE DIAGRAM
+═══════════════════════════════════════════════════════════
+
+SYSTEM ARCHITECTURE
+===================
+
+┌─────────────────────────────────────────────────────────┐
+│                    BROWSER CLIENT                        │
+│                                                          │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐        │
+│  │   Login    │  │ Dashboard  │  │  Products  │        │
+│  └────────────┘  └────────────┘  └────────────┘        │
+│  ┌────────────┐  ┌────────────┐  ┌────────────┐        │
+│  │ Operations │  │ Warehouses │  │  Reports   │        │
+│  └────────────┘  └────────────┘  └────────────┘        │
+│                                                          │
+│         (index.html, app.js, styles.css)                │
+└─────────────────────────────────────────────────────────┘
+                         ▲  │
+                         │  │ HTTP/JSON
+                         │  ▼
+┌─────────────────────────────────────────────────────────┐
+│                    HTTP SERVER                           │
+│                   (server.js)                           │
+│                                                          │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │              ROUTING LAYER                        │  │
+│  │  • /auth/*        - Authentication                │  │
+│  │  • /products/*    - Product management            │  │
+│  │  • /categories/*  - Categories                    │  │
+│  │  • /uom/*         - Units of measure             │  │
+│  │  • /warehouses/*  - Warehouse management         │  │
+│  │  • /locations/*   - Location management          │  │
+│  │  • /operations/*  - Inventory operations         │  │
+│  │  • /ledger/*      - Movement history             │  │
+│  │  • /dashboard/*   - KPIs & analytics             │  │
+│  │  • /*             - Static file serving          │  │
+│  └──────────────────────────────────────────────────┘  │
+│                                                          │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │           MIDDLEWARE LAYER                        │  │
+│  │  • Error Handling                                 │  │
+│  │  • Authentication (JWT verify)                    │  │
+│  │  • Authorization (Role check)                     │  │
+│  │  • Body Parsing                                   │  │
+│  └──────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+                         ▲  │
+                         │  │
+                         │  ▼
+┌─────────────────────────────────────────────────────────┐
+│                 BUSINESS LOGIC LAYER                     │
+│                    (store.js)                           │
+│                                                          │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │              CORE FUNCTIONS                       │  │
+│  │                                                    │  │
+│  │  Authentication:                                  │  │
+│  │  • createUser(), loginUser()                     │  │
+│  │  • verifyToken(), createToken()                  │  │
+│  │  • requestPasswordReset(), resetPassword()       │  │
+│  │                                                    │  │
+│  │  Catalog Management:                              │  │
+│  │  • createProduct(), updateProduct()              │  │
+│  │  • deleteProduct(), listProducts()               │  │
+│  │  • createCategory(), listCategories()            │  │
+│  │  • createUom(), listUoms()                       │  │
+│  │                                                    │  │
+│  │  Warehouse Management:                            │  │
+│  │  • createWarehouse(), listWarehouses()           │  │
+│  │  • createLocation(), listLocations()             │  │
+│  │                                                    │  │
+│  │  Inventory Operations:                            │  │
+│  │  • createDocument(), listDocuments()             │  │
+│  │  • updateDocumentStatus()                        │  │
+│  │  • validateDocument()                            │  │
+│  │                                                    │  │
+│  │  Stock Management:                                │  │
+│  │  • getProductStock()                             │  │
+│  │  • applyDelta()                                  │  │
+│  │  • reserve(), releaseReservation()              │  │
+│  │  • createStockMove(), listLedgerMoves()         │  │
+│  │                                                    │  │
+│  │  Analytics:                                       │  │
+│  │  • dashboardKpis()                               │  │
+│  └──────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+                         ▲  │
+                         │  │
+                         │  ▼
+┌─────────────────────────────────────────────────────────┐
+│                    DATA LAYER                            │
+│                                                          │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │            IN-MEMORY STORE                        │  │
+│  │  ┌────────────┐  ┌────────────┐  ┌────────────┐ │  │
+│  │  │   Users    │  │  Products  │  │ Categories │ │  │
+│  │  └────────────┘  └────────────┘  └────────────┘ │  │
+│  │  ┌────────────┐  ┌────────────┐  ┌────────────┐ │  │
+│  │  │    UoMs    │  │ Warehouses │  │ Locations  │ │  │
+│  │  └────────────┘  └────────────┘  └────────────┘ │  │
+│  │  ┌────────────┐  ┌────────────┐  ┌────────────┐ │  │
+│  │  │ Documents  │  │   Moves    │  │   Stock    │ │  │
+│  │  └────────────┘  └────────────┘  └────────────┘ │  │
+│  └──────────────────────────────────────────────────┘  │
+│                         ▲  │                            │
+│                         │  │ Auto-save                  │
+│                         │  ▼                            │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │         PERSISTENCE LAYER                         │  │
+│  │           (data.json file)                        │  │
+│  │  • serializeStore()                               │  │
+│  │  • save()                                         │  │
+│  │  • loadFromDisk()                                 │  │
+│  └──────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════
+
+DATA FLOW - CREATE RECEIPT OPERATION
+====================================
+
+User Action → Frontend → API → Business Logic → Data Store
+                                                      │
+                                                      ▼
+                                              Auto-save to disk
+
+Step-by-step:
+1. User clicks "New Operation" → "Receipt"
+2. Frontend sends POST /operations
+3. Server validates JWT token
+4. createDocument() called
+5. Document added to store.documents[]
+6. save() persists to data.json
+7. Response sent to frontend
+8. UI updates with new operation
+
+═══════════════════════════════════════════════════════════
+
+DATA FLOW - VALIDATE OPERATION
+==============================
+
+User clicks Validate
+        │
+        ▼
+POST /operations/:id/validate
+        │
+        ▼
+validateDocument()
+        │
+        ├─> For each line:
+        │   ├─> Determine from/to locations
+        │   ├─> createStockMove()
+        │   └─> applyDelta()
+        │
+        ├─> Update stock levels
+        │   ├─> Decrease from location
+        │   └─> Increase to location
+        │
+        ├─> Update document.status = 'Done'
+        │
+        └─> save() to disk
+
+═══════════════════════════════════════════════════════════
+
+AUTHENTICATION FLOW
+==================
+
+┌─────────┐                                    ┌─────────┐
+│ Browser │                                    │  Server │
+└────┬────┘                                    └────┬────┘
+     │                                              │
+     │  POST /auth/login                            │
+     │  { email, password }                         │
+     ├──────────────────────────────────────────────>
+     │                                              │
+     │                                        ┌─────▼─────┐
+     │                                        │ Find user │
+     │                                        │ by email  │
+     │                                        └─────┬─────┘
+     │                                              │
+     │                                        ┌─────▼─────┐
+     │                                        │  Verify   │
+     │                                        │ password  │
+     │                                        └─────┬─────┘
+     │                                              │
+     │                                        ┌─────▼─────┐
+     │                                        │  Create   │
+     │                                        │JWT token  │
+     │                                        └─────┬─────┘
+     │                                              │
+     │  { token, user }                             │
+     │<──────────────────────────────────────────────
+     │                                              │
+┌────▼────┐                                         │
+│  Store  │                                         │
+│  token  │                                         │
+│in local │                                         │
+│ storage │                                         │
+└────┬────┘                                         │
+     │                                              │
+     │  GET /products                               │
+     │  Authorization: Bearer <token>               │
+     ├──────────────────────────────────────────────>
+     │                                              │
+     │                                        ┌─────▼─────┐
+     │                                        │  Verify   │
+     │                                        │   token   │
+     │                                        └─────┬─────┘
+     │                                              │
+     │                                        ┌─────▼─────┐
+     │                                        │Get user   │
+     │                                        │from token │
+     │                                        └─────┬─────┘
+     │                                              │
+     │  [products...]                               │
+     │<──────────────────────────────────────────────
+     │                                              │
+
+═══════════════════════════════════════════════════════════
+
+STOCK TRACKING ARCHITECTURE
+===========================
+
+┌─────────────────────────────────────────┐
+│          STOCK STRUCTURE                │
+│                                         │
+│  Key: "${productId}-${locationId}"      │
+│  Value: {                               │
+│    onHand: number                       │
+│    reserved: number                     │
+│  }                                      │
+│                                         │
+│  Available = onHand - reserved          │
+└─────────────────────────────────────────┘
+              ▲
+              │
+    ┌─────────┴─────────┐
+    │                   │
+    │                   │
+┌───▼───┐         ┌─────▼────┐
+│Increase│        │ Decrease │
+│onHand  │        │ onHand   │
+└───┬───┘         └─────┬────┘
+    │                   │
+    │                   │
+    ├───────────┬───────┤
+    │           │       │
+┌───▼──┐  ┌────▼───┐ ┌─▼─────┐
+│Receipt│  │Transfer│ │Delivery│
+└──────┘  └────────┘ └────────┘
+                         │
+                    ┌────▼────┐
+                    │ Reserve │
+                    │ Release │
+                    └─────────┘
+
+═══════════════════════════════════════════════════════════
+
+OPERATION TYPES & STOCK MOVEMENTS
+=================================
+
+1. RECEIPT (Supplier → Internal Location)
+   ┌──────────┐         ┌──────────┐
+   │ SUPPLIER │  ───>   │ SHELF-A1 │
+   │(virtual) │         │(physical)│
+   └──────────┘         └──────────┘
+   Stock Movement:
+   • From: SUPPLIER (onHand -100)
+   • To: SHELF-A1 (onHand +100)
+
+2. DELIVERY (Internal Location → Customer)
+   ┌──────────┐         ┌──────────┐
+   │ SHELF-A1 │  ───>   │ CUSTOMER │
+   │(physical)│         │(virtual) │
+   └──────────┘         └──────────┘
+   Stock Movement:
+   • Reserve 50 units on Ready
+   • From: SHELF-A1 (onHand -50, reserved -50)
+   • To: CUSTOMER (onHand +50)
+
+3. TRANSFER (Location A → Location B)
+   ┌──────────┐         ┌──────────┐
+   │ SHELF-A1 │  ───>   │ SHELF-B1 │
+   │(physical)│         │(physical)│
+   └──────────┘         └──────────┘
+   Stock Movement:
+   • From: SHELF-A1 (onHand -25)
+   • To: SHELF-B1 (onHand +25)
+
+4. ADJUSTMENT (Gain/Loss ↔ Location)
+   Counted: 95, System: 100 → Loss 5
+   ┌──────────┐         ┌──────────┐
+   │ SHELF-A1 │  ───>   │INV_LOSS  │
+   │(physical)│         │(virtual) │
+   └──────────┘         └──────────┘
+   
+   Counted: 105, System: 100 → Gain 5
+   ┌──────────┐         ┌──────────┐
+   │INV_GAIN  │  ───>   │ SHELF-A1 │
+   │(virtual) │         │(physical)│
+   └──────────┘         └──────────┘
+
+═══════════════════════════════════════════════════════════
+
+VIRTUAL LOCATIONS
+================
+
+Virtual locations are system-managed locations that represent
+special inventory states:
+
+┌─────────────┬────────────────────────────────────────┐
+│   Name      │           Purpose                      │
+├─────────────┼────────────────────────────────────────┤
+│ SUPPLIER    │ Source for receipts                    │
+│ CUSTOMER    │ Destination for deliveries             │
+│ INV_GAIN    │ Source for positive adjustments        │
+│ INV_LOSS    │ Destination for negative adjustments   │
+│ TRANSIT     │ Items in transit between locations     │
+└─────────────┴────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════
+
+ROLE-BASED ACCESS CONTROL
+=========================
+
+┌──────────────────┬────────────────┬────────────────┐
+│    Operation     │ WarehouseStaff │InventoryManager│
+├──────────────────┼────────────────┼────────────────┤
+│ View Products    │      ✅         │      ✅        │
+│ Create Product   │      ❌         │      ✅        │
+│ Edit Product     │      ❌         │      ✅        │
+│ Delete Product   │      ❌         │      ✅        │
+│ View Stock       │      ✅         │      ✅        │
+│ View Operations  │      ✅         │      ✅        │
+│ Create Operation │      ✅         │      ✅        │
+│ Validate Op.     │      ✅         │      ✅        │
+│ Create Warehouse │      ❌         │      ✅        │
+│ Create Location  │      ❌         │      ✅        │
+│ View Dashboard   │      ✅         │      ✅        │
+│ View Reports     │      ✅         │      ✅        │
+└──────────────────┴────────────────┴────────────────┘
+
+═══════════════════════════════════════════════════════════
+
+DATABASE SCHEMA (In-Memory)
+===========================
+
+users: Array<{
+  id: number
+  email: string
+  password: string
+  name: string
+  role: 'WarehouseStaff' | 'InventoryManager'
+}>
+
+products: Array<{
+  id: number
+  name: string
+  sku: string
+  category_id: number
+  uom_id: number
+  active: boolean
+}>
+
+categories: Array<{
+  id: number
+  name: string
+}>
+
+uoms: Array<{
+  id: number
+  name: string
+  ratio: number
+}>
+
+warehouses: Array<{
+  id: number
+  name: string
+  code: string
+}>
+
+locations: Array<{
+  id: number
+  warehouse_id: number
+  code: string
+  type: string
+  virtual: boolean
+}>
+
+documents: Array<{
+  id: number
+  type: 'Receipt' | 'Delivery' | 'Transfer' | 'Adjustment'
+  status: 'Draft' | 'Waiting' | 'Ready' | 'Done' | 'Canceled'
+  fromLocationId: number | null
+  toLocationId: number | null
+  partnerId: number | null
+  lines: Array<{
+    productId: number
+    qty: number
+    uomId: number | null
+  }>
+  createdBy: number
+}>
+
+ledgerMoves: Array<{
+  id: number
+  productId: number
+  fromLocationId: number
+  toLocationId: number
+  qty: number
+  docType: string
+  docId: number
+  createdBy: number
+  createdAt: string
+}>
+
+stock: Map<string, {
+  onHand: number
+  reserved: number
+}>
+
+═══════════════════════════════════════════════════════════
+
+TECHNOLOGY STACK
+================
+
+┌─────────────────────────────────────────────────────────┐
+│                    FRONTEND                              │
+│  • HTML5                                                 │
+│  • CSS3 (Custom Variables, Flexbox, Grid)              │
+│  • JavaScript ES6+ (Async/Await, Fetch API)            │
+│  • No frameworks, No build tools                        │
+└─────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────┐
+│                    BACKEND                               │
+│  • Node.js (Native HTTP module)                         │
+│  • Crypto (HMAC-SHA256 for JWT)                        │
+│  • File System (JSON persistence)                      │
+│  • URL & Path modules                                   │
+│  • No external dependencies                             │
+└─────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────┐
+│                    DATA STORAGE                          │
+│  • In-memory JavaScript objects                         │
+│  • JSON file for persistence (data.json)               │
+│  • Auto-save on every change                            │
+│  • Load on startup                                      │
+└─────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════
+
+SECURITY LAYERS
+===============
+
+1. AUTHENTICATION
+   • Email/password login
+   • JWT token generation
+   • Token expiration (24 hours)
+   • HMAC-SHA256 signature
+
+2. AUTHORIZATION
+   • Role-based access control
+   • Endpoint protection
+   • Operation-level permissions
+
+3. DATA VALIDATION
+   • Input validation
+   • Type checking
+   • Required field checks
+
+4. ERROR HANDLING
+   • Try-catch blocks
+   • Proper HTTP status codes
+   • Error messages
+
+═══════════════════════════════════════════════════════════
+              END OF ARCHITECTURE DOCUMENTATION
+═══════════════════════════════════════════════════════════

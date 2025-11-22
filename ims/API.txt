@@ -1,0 +1,188 @@
+=======================================
+Stock Master IMS - API Documentation
+=======================================
+
+Base URL: http://localhost:8080
+
+=======================================
+AUTHENTICATION
+=======================================
+
+POST /auth/signup
+Body: { email, password, name, role }
+Response: { user: { id, email, name, role } }
+
+POST /auth/login
+Body: { email, password }
+Response: { token, user: { id, email, name, role } }
+
+POST /auth/request-reset
+Body: { email }
+Response: { ok: true }
+
+POST /auth/reset
+Body: { email, otp, newPassword }
+Response: { ok: true }
+
+GET /me
+Headers: Authorization: Bearer <token>
+Response: { user: { id, email, name, role } }
+
+=======================================
+PRODUCTS
+=======================================
+
+GET /products
+Headers: Authorization: Bearer <token>
+Response: [{ id, name, sku, category_id, uom_id, active }]
+
+POST /products
+Headers: Authorization: Bearer <token>
+Body: { name, sku, category_id, uom_id, initial_stock?, initial_location_id? }
+Response: { id, name, sku, category_id, uom_id, active }
+Required Role: InventoryManager
+
+PUT /products/:id
+Headers: Authorization: Bearer <token>
+Body: { name?, sku?, category_id?, uom_id?, active? }
+Response: { id, name, sku, category_id, uom_id, active }
+Required Role: InventoryManager
+
+DELETE /products/:id
+Headers: Authorization: Bearer <token>
+Response: 204 No Content
+Required Role: InventoryManager
+
+GET /products/:id/stock
+Headers: Authorization: Bearer <token>
+Query: location_id?, warehouse_id?
+Response: { entries: [], totals: { onHand, reserved, available } }
+
+=======================================
+CATEGORIES & UNITS
+=======================================
+
+GET /categories
+Headers: Authorization: Bearer <token>
+Response: [{ id, name }]
+
+POST /categories
+Headers: Authorization: Bearer <token>
+Body: { name }
+Response: { id, name }
+Required Role: InventoryManager
+
+GET /uom
+Headers: Authorization: Bearer <token>
+Response: [{ id, name, ratio }]
+
+POST /uom
+Headers: Authorization: Bearer <token>
+Body: { name, ratio? }
+Response: { id, name, ratio }
+Required Role: InventoryManager
+
+=======================================
+WAREHOUSES & LOCATIONS
+=======================================
+
+GET /warehouses
+Headers: Authorization: Bearer <token>
+Response: [{ id, name, code }]
+
+POST /warehouses
+Headers: Authorization: Bearer <token>
+Body: { name, code }
+Response: { id, name, code }
+Required Role: InventoryManager
+
+GET /locations
+Headers: Authorization: Bearer <token>
+Response: [{ id, warehouse_id, code, type, virtual }]
+
+POST /locations
+Headers: Authorization: Bearer <token>
+Body: { warehouse_id, code, type? }
+Response: { id, warehouse_id, code, type, virtual }
+Required Role: InventoryManager
+
+=======================================
+OPERATIONS
+=======================================
+
+GET /operations
+Headers: Authorization: Bearer <token>
+Query: type?, status?, warehouse_id?
+Response: [{ id, type, status, fromLocationId, toLocationId, lines, createdBy }]
+
+POST /operations
+Headers: Authorization: Bearer <token>
+Body: { 
+  type: "Receipt|Delivery|Transfer|Adjustment",
+  from_location_id?,
+  to_location_id?,
+  lines: [{ product_id, qty, uom_id? }]
+}
+Response: { id, type, status, fromLocationId, toLocationId, lines, createdBy }
+
+PUT /operations/:id/status
+Headers: Authorization: Bearer <token>
+Body: { status: "Draft|Waiting|Ready|Done|Canceled" }
+Response: { id, type, status, ... }
+
+POST /operations/:id/validate
+Headers: Authorization: Bearer <token>
+Response: { id, type, status: "Done", ... }
+
+=======================================
+LEDGER & REPORTS
+=======================================
+
+GET /ledger/moves
+Headers: Authorization: Bearer <token>
+Query: type?, status?
+Response: [{ id, productId, fromLocationId, toLocationId, qty, docType, docId, createdBy, createdAt }]
+
+GET /dashboard/kpis
+Headers: Authorization: Bearer <token>
+Query: warehouse_id?
+Response: {
+  totalProductsInStock,
+  lowOrOutOfStock: [{ productId, sku, name, available }],
+  pendingReceipts,
+  pendingDeliveries,
+  internalTransfersScheduled
+}
+
+=======================================
+ROLES & PERMISSIONS
+=======================================
+
+WarehouseStaff:
+- View all data
+- Create operations
+- Update operation status
+- Validate operations
+
+InventoryManager:
+- All WarehouseStaff permissions
+- Create/Edit/Delete products
+- Create categories, UoMs
+- Create warehouses and locations
+- Full CRUD on all resources
+
+=======================================
+ERROR RESPONSES
+=======================================
+
+401 Unauthorized
+{ error: "Unauthorized" }
+
+403 Forbidden
+{ error: "Forbidden" }
+
+404 Not Found
+{ error: "Not Found" }
+
+500 Internal Server Error
+{ error: "Internal Server Error" }

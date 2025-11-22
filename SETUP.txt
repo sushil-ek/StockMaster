@@ -1,0 +1,128 @@
+========================================
+Stock Master IMS - Setup Instructions
+========================================
+
+PREREQUISITES
+------------
+- Node.js (v14 or higher)
+  Download from: https://nodejs.org/
+
+QUICK START
+-----------
+1. Install Node.js from https://nodejs.org/ (choose LTS version)
+2. Open Command Prompt or PowerShell
+3. Navigate to the project directory:
+   cd "C:\Users\mis\Downloads\Stock Master"
+4. Double-click start.bat OR run:
+   cd ims
+   node server.js
+5. Open browser to: http://localhost:8080
+
+TEST ACCOUNTS
+------------
+Manager Account:
+  Email:    admin@stockmaster.com
+  Password: admin123
+
+Staff Account:
+  Email:    staff@stockmaster.com
+  Password: staff123
+
+FEATURES
+--------
+✓ User Authentication (Login/Signup)
+✓ Role-based Access Control (Manager/Staff)
+✓ Product Management (CRUD)
+✓ Inventory Operations (Receipt/Delivery/Transfer/Adjustment)
+✓ Multi-warehouse & Multi-location Support
+✓ Real-time Stock Tracking
+✓ Stock Reservation System
+✓ Dashboard with KPIs
+✓ Low Stock Alerts
+✓ Stock Movement Ledger
+✓ Password Reset with OTP
+
+PROJECT STRUCTURE
+-----------------
+ims/
+├── server.js       - HTTP server and API routes
+├── store.js        - Data store and business logic
+├── seed.js         - Sample data generator
+├── test.js         - Test suite
+├── package.json    - Project configuration
+├── API.txt         - API documentation
+└── public/
+    ├── index.html  - Frontend HTML
+    ├── app.js      - Frontend JavaScript
+    └── styles.css  - Frontend CSS
+
+AVAILABLE COMMANDS
+------------------
+node server.js      - Start the server
+node seed.js        - Run seed data only
+node test.js        - Run test suite (server must be running)
+
+API ENDPOINTS
+-------------
+See API.txt for complete API documentation
+
+TROUBLESHOOTING
+--------------
+Q: Port 8080 already in use?
+A: Change PORT in server.js or set environment variable:
+   $env:PORT=3000; node server.js
+
+Q: Data not persisting?
+A: Check write permissions in ims/ directory
+   Data is stored in ims/data.json
+
+Q: Tests failing?
+A: Ensure server is running first:
+   Terminal 1: node server.js
+   Terminal 2: node test.js
+
+DEVELOPMENT
+-----------
+The application uses:
+- Pure Node.js (no external dependencies)
+- In-memory data store with disk persistence
+- Vanilla JavaScript frontend
+- REST API architecture
+- JWT-based authentication
+
+DATA PERSISTENCE
+---------------
+All data is automatically saved to data.json file.
+To reset data, delete data.json and restart server.
+
+ARCHITECTURE
+-----------
+Frontend (SPA) <-> REST API <-> Data Store <-> JSON File
+
+Stock Operations:
+1. Receipt: Supplier → Internal Location
+2. Delivery: Internal Location → Customer
+3. Transfer: Location A → Location B
+4. Adjustment: Inventory Gain/Loss ↔ Location
+
+Stock Tracking:
+- On Hand: Physical quantity at location
+- Reserved: Quantity reserved for deliveries
+- Available: On Hand - Reserved
+
+NEXT STEPS
+----------
+1. Set up production database (PostgreSQL/MySQL)
+2. Add email/SMS for OTP delivery
+3. Implement barcode scanning
+4. Add reporting and analytics
+5. Mobile app integration
+6. Multi-tenancy support
+
+SUPPORT
+-------
+For issues or questions, refer to API.txt for endpoint details.
+
+========================================
+Happy Inventory Management! 📦
+========================================
